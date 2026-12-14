@@ -1,0 +1,83 @@
+{
+  "name": "IT_helpdesk_error_workflow",
+  "nodes": [
+    {
+      "id": "e4000001-0001-4a00-8000-000000000001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -368
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f4000001-0000-4a00-8000-000000000000",
+      "name": "Notiz Übersicht",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -464
+      ],
+      "parameters": {
+        "content": "# Error Workflow",
+        "height": 304,
+        "width": 536,
+        "color": 3
+      }
+    },
+    {
+      "id": "a9277aab-5bc7-46e7-8849-3eda26d7ecba",
+      "name": "Urgent: IT notification mail",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "position": [
+        272,
+        -368
+      ],
+      "parameters": {
+        "fromEmail": "helpdesk-error@example.com",
+        "toEmail": "it-alerts@example.com",
+        "subject": "={{ 'DRINGEND: Helpdesk-Fehler in ' + $json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "={{ 'DRINGEND – der Helpdesk-Bot hat einen Fehler.\\n\\nWorkflow: ' + $json.workflow.name + '\\nNode: ' + ($json.execution.lastNodeExecuted || 'unbekannt') + '\\nFehler: ' + String($json.execution.error?.message || 'ohne Meldung').slice(0, 300) + ($json.execution.url ? '\\nExecution: ' + $json.execution.url : '') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "YOUR_SMTP_CREDENTIAL_ID",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Urgent: IT notification mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Europe/Berlin"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

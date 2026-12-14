@@ -1,0 +1,108 @@
+{
+  "name": "IT_helpdesk_delete_data",
+  "nodes": [
+    {
+      "id": "9c18bc5f-16ff-4b8d-896e-66d05d0aee03",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -144
+      ],
+      "parameters": {
+        "content": "# Delete tickets older than 90 days\n",
+        "height": 288,
+        "width": 528
+      }
+    },
+    {
+      "id": "e3000001-0001-4a00-8000-00000000e201",
+      "name": "Every night at 3 a.m.",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -16
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "e3000001-0002-4a00-8000-00000000e202",
+      "name": "Delete old ticket rows",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "position": [
+        256,
+        -16
+      ],
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_TICKETS_TABLE_ID"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "createdAt",
+              "condition": "lt",
+              "keyValue": "={{ $now.minus({ days: 90 }).toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "889974a0-cd5e-4dc4-a893-001cef3d4a11",
+      "name": "Sticky Note21",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -224
+      ],
+      "parameters": {
+        "content": "## 3. Delete tickets\n",
+        "height": 80,
+        "width": 256,
+        "color": "#0E2F4E"
+      }
+    }
+  ],
+  "connections": {
+    "Every night at 3 a.m.": {
+      "main": [
+        [
+          {
+            "node": "Delete old ticket rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Europe/Berlin"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "name": "IT_helpdesk_mask_data",
+  "nodes": [
+    {
+      "id": "a1000001-0000-4000-8000-000000000001",
+      "name": "Called by helpdesk",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        -64
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "a1000001-0000-4000-8000-000000000002",
+      "name": "Get employee list",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "position": [
+        224,
+        -64
+      ],
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_EMPLOYEES_TABLE_ID"
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "a1000001-0000-4000-8000-000000000003",
+      "name": "Mask data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -64
+      ],
+      "parameters": {
+        "jsCode": "// KONTEXT: Ein gemeinsamer Maskier-Schritt für Slack und Jira. Die KI sieht keine personenbezogenen Daten, auch keine Namen aus der Mitarbeiterliste.\n// BEISPIEL: \"Lena Hartmann braucht Zugang, Mail lena@example.com, Passwort: Sommer24\" wird zu \"NAME_001 braucht Zugang, Mail EMAIL_001, Passwort: PASSWORT_001\".\n\n// ---------- ABSCHNITT 1: MUSTER ----------\n// „Diese Muster ersetzen wir vor den Namen, in genau dieser Reihenfolge.“\nconst MUSTER = [\n  // „Slack-Erwähnungen wie <@U07ABC1234> sind Personen.“\n  { art: 'NUTZER', regex: /<@[A-Z0-9]+>/g },\n  // „Nackte Slack-IDs wie U07ABC1234 (mit mindestens einer Ziffer) auch.“\n  { art: 'NUTZER', regex: /\\bU(?=[A-Z0-9]*\\d)[A-Z0-9]{8,}\\b/g },\n  // „E-Mail-Adressen, auch innerhalb von Slack-Links.“\n  { art: 'EMAIL', regex: /[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+/g },\n  // „IBAN: zwei Buchstaben, zwei Ziffern, dann Viererblöcke.“\n  { art: 'IBAN', regex: /\\b[A-Z]{2}\\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,4})?\\b/g },\n  // „Telefonnummern, die mit +49 oder 0 beginnen.“\n  { art: 'TEL', regex: /(?<!\\w)(?:\\+49|0)\\d[\\d \\/-]{5,}\\d/g },\n];\n// „Passwörter erkennen wir nur nach 'Passwort:', 'Passwort =' oder 'Passwort lautet'.“\nconst PASSWORT = /\\b(passwort|kennwort|password|pin)(\\s*(?::|=|lautet)\\s*)(\\S+)/gi;\n\n// ---------- ABSCHNITT 2: NAMEN AUS DER MITARBEITERLISTE ----------\n// „Alle Zeilen der Tabelle helpdesk_mitarbeiter.“\nconst leute = $('Get employee list').all().map(i => i.json).filter(p => p.vorname || p.nachname);\n// „Pro Person: voller Name, Nachname und Vorname, ohne Leereinträge.“\nconst begriffe = leute.flatMap(p => [`${p.vorname || ''} ${p.nachname || ''}`.trim(), p.nachname, p.vorname]).filter(b => b && b.length >= 3);\n// „Lange Begriffe zuerst, damit 'Lena Hartmann' vor 'Lena' greift.“\nconst sortiert = [...new Set(begriffe)].sort((a, b) => b.length - a.length);\n// „Sonderzeichen im Namen dürfen die Suche nicht stören.“\nconst escape = s => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n// „Ein Suchmuster für alle Namen, nur ganze Wörter, Groß- und Kleinschreibung egal.“\nconst NAMEN = sortiert.length ? new RegExp('(?<!\\\\p{L})(?:' + sortiert.map(escape).join('|') + ')(?!\\\\p{L})', 'giu') : null;\n\n// ---------- ABSCHNITT 3: JEDE ANFRAGE MASKIEREN ----------\n// „Wir arbeiten jede Anfrage einzeln ab, die vom Aufruf kam.“\nreturn $('Called by helpdesk').all().map((eingang, index) => {\n  // „Der Originaltext aus der Anfrage.“\n  const original = String(eingang.json.text || '');\n  // „Platzhalter zu echtem Wert, das brauchen wir später zum Zurücktauschen.“\n  const zuordnung = {};\n  // „Echter Wert zu Platzhalter, damit gleiche Werte denselben Platzhalter bekommen.“\n  const nachWert = {};\n  // „Ein Zähler pro Art, z. B. NAME_001, NAME_002.“\n  const zaehler = {};\n  // „Diese Funktion gibt einem echten Wert seinen Platzhalter.“\n  const platzhalter = (art, wert) => {\n    // „Kennen wir den Wert schon, nehmen wir den alten Platzhalter.“\n    if (nachWert[wert]) return nachWert[wert];\n    // „Sonst zählen wir für diese Art eins hoch.“\n    zaehler[art] = (zaehler[art] || 0) + 1;\n    // „Daraus bauen wir den Platzhalter, z. B. NAME_001.“\n    const p = art + '_' + String(zaehler[art]).padStart(3, '0');\n    // „Wir merken uns den Weg hin.“\n    nachWert[wert] = p;\n    // „Und den Weg zurück.“\n    zuordnung[p] = wert;\n    // „Der Platzhalter ersetzt den echten Wert im Text.“\n    return p;\n  };\n  // „Zuerst Passwörter: nur der Wert hinter dem Doppelpunkt wird ersetzt.“\n  let textKi = original.replace(PASSWORT, (_, wort, trenner, wert) => wort + trenner + platzhalter('PASSWORT', wert));\n  // „Dann Slack-IDs, Mails, IBAN und Telefon, damit ein Name in einer Mail-Adresse mit der ganzen Adresse verschwindet.“\n  for (const m of MUSTER) {\n    // „Jeder Treffer bekommt seinen Platzhalter.“\n    textKi = textKi.replace(m.regex, wert => platzhalter(m.art, wert));\n  }\n  // „Zuletzt die Namen aus der Mitarbeiterliste im restlichen Text.“\n  if (NAMEN) textKi = textKi.replace(NAMEN, wert => platzhalter('NAME', wert));\n  // „Ins Ticket kommt der echte Text, nur Passwörter fliegen raus.“\n  const textTicket = original.replace(PASSWORT, (_, wort, trenner) => wort + trenner + '[entfernt]');\n  // „Stand ein Passwort drin? Dann warnt die Antwort im Chat.“\n  const passwortGefunden = Object.keys(zuordnung).some(p => p.startsWith('PASSWORT_'));\n\n  // ---------- ABSCHNITT 4: AUSGABE ----------\n  // „Alle Felder vom Aufruf bleiben, dazu kommen die maskierten Texte.“\n  return { json: { ...eingang.json, text_ki: textKi, text_ticket: textTicket, passwort_gefunden: passwortGefunden, zuordnung }, pairedItem: { item: index } };\n});"
+      }
+    },
+    {
+      "id": "a1000001-0000-4000-8000-000000000004",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -224
+      ],
+      "parameters": {
+        "content": "## Mask data (sub-workflow)\n### Called by search_knowledge (Slack) and build_knowledge (Jira).\nReplaces names from the table helpdesk_mitarbeiter, Slack IDs, emails, IBAN, phone numbers and passwords with placeholders like NAME_001. The mapping only exists within this run.",
+        "height": 320,
+        "width": 688,
+        "color": 6
+      }
+    }
+  ],
+  "connections": {
+    "Called by helpdesk": {
+      "main": [
+        [
+          {
+            "node": "Get employee list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get employee list": {
+      "main": [
+        [
+          {
+            "node": "Mask data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Europe/Berlin"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
