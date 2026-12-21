@@ -10,7 +10,7 @@ This is a course project for a fictional company, not a live system. Node names 
 **Start here**
 
 - 📄 [Project summary](SUMMARY.md): problem, solution, test results and business case
-- 🖥️ [Presentation](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/presentation/index.html): move with the mouse wheel or the arrow keys
+- 🖥️ [Presentation](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/presentation/index.html): move with the mouse wheel or the arrow keys, also [in German](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/presentation/index.de.html)
 - ✅ [Test plan](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/testing/test-plan.html): 36 of 36 cases passed
 
 ![All guardrails at a glance](images/guardrails.png)

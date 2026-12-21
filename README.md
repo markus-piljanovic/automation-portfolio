@@ -82,5 +82,5 @@ Figures from actual test runs.
 - The workflows need your own connections after import.
 - The sticky notes in each workflow describe the steps.
 - Workflows and sticky notes are in English.\
-  IT Helpdesk test plan and presentation in English (its bot texts and prompts are German). Demo and test plan: Compliance Guide and Lead Qualification in English and German, Mini-IDP in English.
+  IT Helpdesk test plan in English, presentation in English and German (its bot texts and prompts are German). Demo and test plan: Compliance Guide and Lead Qualification in English and German, Mini-IDP in English.
 - The descriptions offer orientation and are not legal advice.
