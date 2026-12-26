@@ -25,7 +25,7 @@ I am currently training as a digitalization manager and run my own self-hosted n
 
 | Workflow | Problem | Result | Explore |
 |---|---|---|---|
-| **[IT Helpdesk](workflows/it-helpdesk/)** | A small IT team gets the same questions again and again, and solutions are not documented. | A Slack bot answers with a guide or opens a Jira ticket.<br>Solved tickets become new guides after a human approves them.<br>Personal data is masked before the AI sees it. | ▶️ [Presentation](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/presentation/index.html) |
+| **[IT Helpdesk](workflows/it-helpdesk/)** | A small IT team gets the same questions again and again, and solutions are not documented. | A Slack bot answers with a guide or opens a Jira ticket.<br>Solved tickets become new or updated guides after a human approves them.<br>Personal data is masked before the AI sees it. | ▶️ [Presentation](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/presentation/index.html) |
 | **[Compliance Guide](workflows/automation-compliance-guide/)** | Consultants must identify which GDPR and EU AI Act articles apply to a planned automation project. | About 20 clicks yield a checklist backed by sources.<br>Fixed rules select the topics, and the AI only phrases three sentences from the matching law cards.<br>Orientation, not legal advice. | ▶️ [Live demo](https://markus-piljanovic.github.io/automation-portfolio/workflows/automation-compliance-guide/page/compliance-guide-demo.html) |
 | **[Lead Qualification](workflows/lead-qualification/)** | Sales inquiries arrive by mail.<br>Spam burns AI runs, and no reply should reach a prospect unreviewed. | Rules stop spam before any model runs.<br>An AI agent scores each lead from 0 to 100.<br>A reply to a hot lead leaves only after a human click. | ▶️ [Live demo](https://markus-piljanovic.github.io/automation-portfolio/workflows/lead-qualification/demo/index.html) |
 | **[Mini-IDP](workflows/mini-idp-schmidt/)** | A logistics company keys in roughly 180 delivery notes a day by hand. | Free OCR reads first, and AI steps in only for unclear notes.<br>Fixed rules decide, and a person in Slack resolves every doubt. | ▶️ [Walk-through](https://markus-piljanovic.github.io/automation-portfolio/workflows/mini-idp-schmidt/page/01-intake.html) |
@@ -37,7 +37,7 @@ I am currently training as a digitalization manager and run my own self-hosted n
 | Architecture of an AI workflow | Fixed rules decide, and the AI only phrases three sentences | [Compliance Guide](workflows/automation-compliance-guide/README.md), section "The idea" |
 | A human in the loop | A reply or a guide goes out only after a click, and Slack resolves every doubt | [IT Helpdesk](workflows/it-helpdesk/README.md), [Lead Qualification](workflows/lead-qualification/README.md), [Mini-IDP](workflows/mini-idp-schmidt/README.md) |
 | Error handling and monitoring | Error workflow with an alert in Telegram, Slack or by mail, and a custom Healthchecks node | [IT Helpdesk](workflows/it-helpdesk/README.md), [Compliance Guide](workflows/automation-compliance-guide/README.md), [Lead Qualification](workflows/lead-qualification/README.md), [Mini-IDP](workflows/mini-idp-schmidt/README.md) |
-| Testing | 36 of 36, 27 of 27, 22 of 23 and 16 of 18 cases, with expectations written in advance | Test plan in each README |
+| Testing | 42 of 42, 27 of 27, 22 of 23 and 16 of 18 cases, with expectations written in advance | Test plan in each README |
 | Cost per run | Measured, the Compliance Guide adds a daily cap | [IT Helpdesk](workflows/it-helpdesk/README.md), [Compliance Guide](workflows/automation-compliance-guide/README.md), [Mini-IDP](workflows/mini-idp-schmidt/README.md), section "Cost and value" |
 | Known limits | A "Known limits" list in every README | all four |
 
@@ -71,7 +71,7 @@ Figures from actual test runs.
 
 | Workflow | Tests passed | Cost per run |
 |---|---|---|
-| IT Helpdesk | 36 of 36 | about 0.00035 $ per request (tokens × list price) |
+| IT Helpdesk | 42 of 42 | about 0.00035 $ per request (tokens × list price) |
 | Compliance Guide | 27 of 27 (all 41 articles retrieved at least once) | about 0.0023 $ |
 | Lead Qualification | 22 of 23 | n/a |
 | Mini-IDP | 16 of 18 | 0.003 to 0.005 $ per AI-read note, 0 $ for OCR |

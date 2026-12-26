@@ -1,6 +1,6 @@
 # IT Helpdesk in Slack: Project Summary
 
-A Slack bot answers IT requests with a guide, opens a Jira ticket when there is none, and turns solved tickets into new guides after a person approves them.
+A Slack bot answers IT requests with a guide, opens a Jira ticket when there is none, and turns solved tickets into new or updated guides after a person approves them.
 
 Built as the final project of an AI automation course. The company **Zolanda GmbH** and all data are fictional.
 
@@ -18,7 +18,7 @@ Zolanda is an online retailer with 120 employees, 4 of them in IT.
 | Workflow | What it does |
 |---|---|
 | Search knowledge | Takes a direct message in Slack, masks personal data, lets the AI classify it and replies |
-| Build knowledge | When IT resolves a ticket: sends the solution to the user and drafts a guide in Confluence |
+| Build knowledge | When IT resolves a ticket: sends the solution to the user, then drafts a new guide or adds it to an existing one |
 | Delete data | Runs every night and deletes ticket-to-user rows older than 90 days |
 | Error workflow | Mails IT when a workflow crashes |
 
@@ -48,7 +48,7 @@ Every request takes one of four routes:
 
 ## Test results
 
-[36 of 36 test cases passed](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/testing/test-plan.html) (as of 14 December 2026). The bot and the test messages are German; the test plan shows them translated.
+[42 of 42 test cases passed](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/testing/test-plan.html) (as of 26 December 2026). The bot and the test messages are German; the test plan shows them translated.
 
 | Measure | Result |
 |---|---|
