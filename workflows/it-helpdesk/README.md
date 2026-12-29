@@ -12,8 +12,9 @@ This is a course project for a fictional company, not a live system. Node names 
 - 📄 [Project summary](SUMMARY.md): problem, solution, test results and business case
 - 🖥️ [Presentation](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/presentation/index.html): move with the mouse wheel or the arrow keys, also [in German](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/presentation/index.de.html)
 - ✅ [Test plan](https://markus-piljanovic.github.io/automation-portfolio/workflows/it-helpdesk/testing/test-plan.html): 42 of 42 cases passed
+- 🎬 [Watch the video in German](https://github.com/user-attachments/assets/8bd51a19-f985-4fa6-b63b-60dcbbce0d22)
 
-![All guardrails at a glance](images/guardrails.png)
+https://github.com/user-attachments/assets/8bd51a19-f985-4fa6-b63b-60dcbbce0d22
 
 ## The workflows
 
